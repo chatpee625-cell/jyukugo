@@ -1274,11 +1274,40 @@ window.AudioEngine = (function () {
       dom.exBlankDisplay.textContent = val.length > 0 ? val : "____________";
     });
 
+    // 入力欄フォーカス時（スマホでキーボードが開く時）に、問題文が画面外へ
+    // 押し出されないよう、問題シートの上端を基準にスクロール位置を調整する。
+    function keepQuestionVisible() {
+      try {
+        var sheet = document.querySelector("#view-exercise .question-sheet");
+        if (!sheet || dom.viewExercise.hidden) return;
+        var vv = window.visualViewport;
+        var viewTop = vv ? vv.offsetTop : 0;
+        var viewH = vv ? vv.height : window.innerHeight;
+        var sheetRect = sheet.getBoundingClientRect();
+        var inputRect = dom.answerInput.getBoundingClientRect();
+        var margin = 8;
+        // 問題シート上端と入力欄の両方が既に見えていれば何もしない
+        if (sheetRect.top >= viewTop && inputRect.bottom <= viewTop + viewH - margin) return;
+        // 問題シート上端を表示領域の上端に合わせた場合に入力欄も見えるか
+        var delta = sheetRect.top - viewTop - margin;
+        if (inputRect.bottom - delta > viewTop + viewH - margin) {
+          // 収まらない場合は入力欄を表示領域の下端に置き、上側（問題文）を最大限見せる
+          delta = inputRect.bottom - (viewTop + viewH - margin);
+          // ただし問題シートの上端より下までは行き過ぎない
+          if (delta > sheetRect.top - viewTop - margin) delta = sheetRect.top - viewTop - margin;
+        }
+        if (Math.abs(delta) > 2) window.scrollBy({ top: delta, behavior: "auto" });
+      } catch (err) {}
+    }
+
     dom.answerInput.addEventListener("focus", function () {
-      setTimeout(function () {
-        try { dom.answerInput.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) {}
-      }, 220);
+      setTimeout(keepQuestionVisible, 300);
     });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", function () {
+        if (document.activeElement === dom.answerInput) keepQuestionVisible();
+      });
+    }
 
     dom.btnHint.addEventListener("click", handleHint);
 
