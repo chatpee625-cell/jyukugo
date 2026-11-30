@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>英検4級〜2級 答案用紙スタイル リスニング×文法・熟語学習</title>
+<style>
+:root{--bg-desk:#FAF9F6;--bg-paper:#FFFFFF;--ink-main:#141414;--ink-sub:#555555;--ink-muted:#767676;--line-rule:#D4D4D4;--line-blank:#222222;--correct-fg:#1B6B46;--correct-bg:#F2F8F5;--wrong-fg:#C23B2B;--wrong-bg:#FDF3F2;--tint-soft:#F4F3EF;
+--font-en-sans:Inter,"SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+--font-en-serif:Georgia,"Times New Roman","Hiragino Mincho ProN","Yu Mincho",serif;
+--font-ja:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;}
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;background-color:var(--bg-desk);color:var(--ink-main);font-family:var(--font-ja);line-height:1.8;-webkit-text-size-adjust:100%;}
+.app-shell{min-height:100vh;padding:24px 16px 40px;display:flex;justify-content:center;align-items:flex-start;}
+.sheet-paper{width:100%;max-width:720px;background-color:var(--bg-paper);border:1px solid var(--line-rule);padding:32px 36px 40px;}
+.view[hidden]{display:none !important;}
+[hidden]{display:none !important;}
+.sp-only{display:none;}
+.en-segment,.dialog-prefix-line,.answer-input,.blank-underline,.correction-inline,.detail-value-correct,.detail-value-wrong,.hint-text{font-family:var(--font-en-sans);letter-spacing:0.01em;}
+body.use-serif .en-segment,body.use-serif .dialog-prefix-line,body.use-serif .detail-value-correct,body.use-serif .detail-value-wrong{font-family:var(--font-en-serif);}
+.home-header{border-bottom:2px solid var(--ink-main);padding-bottom:18px;margin-bottom:24px;}
+.brand-kicker{font-family:var(--font-en-sans);font-size:0.75rem;font-weight:600;letter-spacing:0.12em;color:var(--ink-sub);margin-bottom:6px;}
+.brand-title{margin:0 0 8px;font-size:1.5rem;font-weight:700;line-height:1.4;color:var(--ink-main);}
+.brand-sub{margin:0;font-size:0.9rem;color:var(--ink-sub);line-height:1.7;}
+.section-block{margin-bottom:28px;}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;gap:8px;}
+.section-title{margin:0;font-size:0.95rem;font-weight:700;color:var(--ink-main);}
+.progress-summary{font-size:0.85rem;color:var(--ink-sub);}
+.grade-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+.grade-tab{min-height:52px;padding:8px 6px;background-color:var(--bg-paper);border:1px solid var(--line-rule);color:var(--ink-main);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-family:inherit;transition:background-color 0.15s ease,border-color 0.15s ease;}
+.grade-tab:hover{background-color:var(--tint-soft);}
+.grade-tab[aria-selected="true"]{border:2px solid var(--ink-main);background-color:var(--tint-soft);font-weight:700;}
+.grade-name{font-size:0.9rem;}
+.grade-rate{font-family:var(--font-en-sans);font-size:0.78rem;color:var(--ink-sub);}
+.progress-bar-track{margin-top:10px;height:4px;width:100%;background-color:var(--tint-soft);border:1px solid var(--line-rule);overflow:hidden;}
+.progress-bar-fill{height:100%;background-color:var(--ink-main);transition:width 0.25s ease;}
+.mode-list{display:flex;flex-direction:column;gap:12px;}
+.mode-card{width:100%;text-align:left;background-color:var(--bg-paper);border:1px solid var(--line-rule);padding:16px 18px;cursor:pointer;font-family:inherit;color:var(--ink-main);min-height:44px;transition:border-color 0.15s ease,background-color 0.15s ease;}
+.mode-card:hover{border-color:var(--ink-main);background-color:var(--tint-soft);}
+.mode-card-review{border-left:4px solid var(--ink-main);}
+.mode-card-review.is-empty{opacity:0.6;}
+.mode-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.mode-badge{font-size:0.78rem;font-weight:700;padding:2px 8px;border:1px solid var(--ink-main);color:var(--ink-main);}
+.badge-review{background-color:var(--ink-main);color:var(--bg-paper);}
+.mode-meta{font-size:0.82rem;color:var(--ink-sub);}
+.mode-name{font-size:1.05rem;font-weight:700;margin-bottom:4px;}
+.mode-desc{margin:0;font-size:0.86rem;color:var(--ink-sub);line-height:1.6;}
+.settings-block{border-top:1px solid var(--line-rule);padding-top:20px;margin-bottom:16px;}
+.settings-grid{display:flex;flex-direction:column;gap:12px;}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;}
+.setting-label{font-size:0.9rem;color:var(--ink-main);}
+.segmented-control{display:inline-flex;border:1px solid var(--line-rule);}
+.seg-btn{min-width:56px;min-height:44px;padding:6px 10px;border:none;border-right:1px solid var(--line-rule);background-color:var(--bg-paper);color:var(--ink-main);font-family:var(--font-en-sans);font-size:0.88rem;cursor:pointer;}
+.seg-btn:last-child{border-right:none;}
+.seg-btn.active{background-color:var(--ink-main);color:var(--bg-paper);font-weight:700;}
+.toggle-btn{min-width:72px;min-height:44px;padding:6px 14px;border:1px solid var(--line-rule);background-color:var(--bg-paper);color:var(--ink-main);font-family:var(--font-en-sans);font-size:0.88rem;font-weight:600;cursor:pointer;}
+.toggle-btn[aria-checked="true"]{background-color:var(--ink-main);border-color:var(--ink-main);color:var(--bg-paper);}
+.home-footer{border-top:1px solid var(--line-rule);padding-top:12px;}
+.footer-note{margin:0;font-size:0.8rem;color:var(--ink-muted);}
+.exercise-topbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line-rule);margin-bottom:20px;}
+.topbar-meta{font-size:0.88rem;color:var(--ink-sub);display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+.meta-grade{font-weight:700;color:var(--ink-main);}
+.meta-sep{color:var(--line-rule);}
+.btn-text-quit{min-height:44px;padding:6px 12px;background:transparent;border:1px solid var(--line-rule);color:var(--ink-sub);font-family:inherit;font-size:0.85rem;cursor:pointer;}
+.btn-text-quit:hover{border-color:var(--ink-main);color:var(--ink-main);}
+.audio-notice{margin-bottom:16px;padding:10px 12px;border:1px solid var(--line-rule);background-color:var(--tint-soft);font-size:0.82rem;color:var(--ink-sub);line-height:1.5;}
+.question-sheet{padding-bottom:20px;border-bottom:1px solid var(--line-rule);margin-bottom:16px;}
+.question-category-row{margin-bottom:12px;}
+.category-tag{display:inline-block;font-size:0.78rem;color:var(--ink-sub);border:1px solid var(--line-rule);padding:2px 8px;}
+.dialog-prefix-line{font-size:clamp(1.05rem,2.4vw,1.2rem);line-height:1.75;color:var(--ink-sub);margin-bottom:10px;}
+.english-prompt-area{font-size:clamp(1.15rem,2.6vw,1.35rem);line-height:1.85;color:var(--ink-main);margin-bottom:18px;word-wrap:break-word;}
+.speaker-tag{font-weight:700;margin-right:4px;}
+.blank-inline-wrapper{display:inline-block;margin:0 4px;vertical-align:baseline;}
+.blank-underline{display:inline-block;min-width:112px;padding:0 6px;border-bottom:2px solid var(--line-blank);text-align:center;font-weight:600;color:var(--ink-main);line-height:1.4;}
+.blank-underline.is-hinted{letter-spacing:0.08em;color:var(--ink-sub);}
+.blank-underline.is-correct{color:var(--correct-fg);border-bottom-color:var(--correct-fg);}
+.correction-inline{display:inline-flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--wrong-fg);padding:0 4px;}
+.wrong-strike{color:var(--wrong-fg);text-decoration:line-through;text-decoration-thickness:2px;}
+.correct-insert{color:var(--correct-fg);font-weight:700;text-decoration:none;}
+.japanese-area{border-top:1px dashed var(--line-rule);padding-top:14px;display:flex;gap:10px;align-items:baseline;}
+.ja-label{flex-shrink:0;font-size:0.76rem;color:var(--ink-sub);border:1px solid var(--line-rule);padding:1px 6px;}
+.ja-text{margin:0;font-size:0.95rem;line-height:1.75;color:var(--ink-sub);}
+.audio-control-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.btn-audio{min-height:44px;padding:8px 16px;border:1px solid var(--ink-main);background-color:var(--bg-paper);color:var(--ink-main);font-family:inherit;font-size:0.9rem;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;}
+.btn-audio:hover{background-color:var(--tint-soft);}
+.audio-status-box{display:inline-flex;align-items:center;gap:8px;font-size:0.85rem;color:var(--ink-sub);margin-right:auto;}
+.status-dot{width:9px;height:9px;border-radius:50%;background-color:var(--line-rule);}
+.status-dot.status-speaking{background-color:var(--ink-main);}
+.status-dot.status-masking{background-color:var(--wrong-fg);}
+.status-dot.status-idle{background-color:var(--line-rule);}
+.speed-badge{font-family:var(--font-en-sans);font-size:0.82rem;color:var(--ink-sub);border:1px solid var(--line-rule);padding:4px 8px;}
+.hint-display-box{margin-bottom:14px;padding:10px 14px;background-color:var(--tint-soft);border-left:3px solid var(--ink-main);display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.hint-tag{font-size:0.78rem;font-weight:700;color:var(--ink-main);}
+.hint-text{font-size:1rem;font-weight:600;color:var(--ink-main);letter-spacing:0.08em;}
+.answer-form{margin-bottom:16px;}
+.input-caption{display:block;font-size:0.82rem;color:var(--ink-sub);margin-bottom:6px;}
+.input-row{margin-bottom:12px;}
+.answer-input{width:100%;min-height:48px;padding:10px 12px;font-size:1.125rem;color:var(--ink-main);background-color:var(--bg-paper);border:none;border-bottom:2px solid var(--line-blank);border-top:1px solid var(--line-rule);border-left:1px solid var(--line-rule);border-right:1px solid var(--line-rule);border-radius:0;outline:none;}
+.answer-input:focus{border-color:var(--ink-main);background-color:#FCFBF9;}
+.answer-input:disabled{background-color:var(--tint-soft);color:var(--ink-sub);}
+.action-buttons-row{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;}
+.btn-primary,.btn-secondary,.btn-ghost{min-height:44px;padding:10px 14px;font-family:inherit;font-size:0.92rem;font-weight:600;cursor:pointer;border-radius:0;text-align:center;}
+.btn-primary{background-color:var(--ink-main);color:var(--bg-paper);border:1px solid var(--ink-main);}
+.btn-primary:hover{background-color:#2B2B2B;}
+.btn-secondary{background-color:var(--bg-paper);color:var(--ink-main);border:1px solid var(--ink-main);}
+.btn-secondary:hover{background-color:var(--tint-soft);}
+.btn-secondary:disabled{opacity:0.45;cursor:not-allowed;}
+.btn-ghost{background-color:var(--bg-paper);color:var(--ink-sub);border:1px solid var(--line-rule);}
+.btn-ghost:hover{border-color:var(--ink-main);color:var(--ink-main);}
+.grading-panel{border-top:2px solid var(--ink-main);padding-top:18px;}
+.grading-banner{display:flex;align-items:center;gap:14px;padding:12px 16px;margin-bottom:14px;border:1px solid var(--line-rule);}
+.grading-banner.is-correct{background-color:var(--correct-bg);border-color:var(--correct-fg);color:var(--correct-fg);}
+.grading-banner.is-wrong{background-color:var(--wrong-bg);border-color:var(--wrong-fg);color:var(--wrong-fg);}
+.grading-mark{font-size:1.75rem;font-weight:700;line-height:1;}
+.grading-title{font-size:1.05rem;font-weight:700;}
+.grading-sub{font-size:0.84rem;color:var(--ink-sub);}
+.grading-answer-detail{border:1px solid var(--line-rule);padding:12px 14px;margin-bottom:14px;display:flex;flex-direction:column;gap:6px;}
+.detail-row{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;}
+.detail-label{font-size:0.82rem;color:var(--ink-sub);min-width:88px;}
+.detail-value-correct{font-size:1.05rem;font-weight:700;color:var(--correct-fg);}
+.detail-value-wrong{font-size:1rem;color:var(--wrong-fg);text-decoration:line-through;}
+.explanation-box{background-color:var(--tint-soft);padding:12px 14px;margin-bottom:16px;border-left:3px solid var(--ink-sub);}
+.explanation-label{font-size:0.78rem;font-weight:700;color:var(--ink-sub);margin-bottom:4px;}
+.explanation-text{margin:0;font-size:0.92rem;line-height:1.7;color:var(--ink-main);}
+.next-action-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.auto-advance-note{margin:10px 0 0;font-size:0.82rem;color:var(--correct-fg);text-align:center;}
+.result-header{border-bottom:2px solid var(--ink-main);padding-bottom:14px;margin-bottom:22px;}
+.result-kicker{font-size:0.84rem;color:var(--ink-sub);margin-bottom:4px;}
+.result-title{margin:0;font-size:1.45rem;font-weight:700;}
+.result-score-card{border:1px solid var(--ink-main);padding:20px;text-align:center;margin-bottom:24px;background-color:var(--tint-soft);}
+.score-fraction{font-family:var(--font-en-sans);margin-bottom:4px;}
+.score-num{font-size:2.2rem;font-weight:700;}
+.score-slash{font-size:1.4rem;margin:0 4px;color:var(--ink-sub);}
+.score-denom{font-size:1.4rem;color:var(--ink-sub);}
+.score-unit{font-family:var(--font-ja);font-size:0.95rem;margin-left:6px;}
+.score-percent{font-size:0.95rem;color:var(--ink-sub);}
+.result-section{margin-bottom:22px;}
+.result-section-title{margin:0 0 10px;font-size:0.95rem;font-weight:700;border-bottom:1px solid var(--line-rule);padding-bottom:6px;}
+.result-item-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.result-item{border:1px solid var(--line-rule);padding:10px 12px;font-size:0.88rem;}
+.result-item-ans{font-family:var(--font-en-sans);font-weight:700;color:var(--ink-main);margin-right:8px;}
+.result-item-ja{color:var(--ink-sub);display:block;margin-top:2px;font-size:0.83rem;}
+.result-empty-note{margin:0;font-size:0.86rem;color:var(--ink-muted);}
+.result-actions{display:flex;flex-direction:column;gap:10px;margin-top:24px;}
+.env-banner{margin:0 0 16px;padding:12px 14px;border:1px solid var(--wrong-fg);background-color:var(--wrong-bg);color:var(--ink-main);font-size:0.86rem;line-height:1.6;}
+.env-banner strong{color:var(--wrong-fg);}
+.env-banner p{margin:0 0 8px;}
+.env-banner p:last-child{margin-bottom:0;}
+.env-banner-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.env-banner-actions button{min-height:40px;padding:6px 12px;font-family:inherit;font-size:0.85rem;font-weight:600;border:1px solid var(--ink-main);background:var(--bg-paper);color:var(--ink-main);cursor:pointer;}
+.env-banner-actions button.primary{background:var(--ink-main);color:var(--bg-paper);}
+@media (max-width:640px){
+.app-shell{padding:0;background-color:var(--bg-paper);}
+.sheet-paper{border:none;padding:20px 16px 32px;}
+.sp-only{display:inline;}
+.grade-tabs{grid-template-columns:repeat(2,1fr);}
+.action-buttons-row{grid-template-columns:1fr 1fr;}
+.action-buttons-row #btn-submit{grid-column:1 / -1;order:-1;}
+.next-action-row{grid-template-columns:1fr;}
+.setting-row{flex-direction:column;align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+<main id="sheet-paper" class="sheet-paper" aria-live="polite">
+<div id="banner-inapp" class="env-banner" hidden></div>
+<div id="banner-speech" class="env-banner" hidden></div>
+
+<!-- ==================== 1. ホーム画面 ==================== -->
+<section id="view-home" class="view active" aria-label="ホーム画面">
+  <header class="home-header">
+    <div class="brand-kicker">EIKEN LISTENING &amp; GRAMMAR SHEET</div>
+    <h1 class="brand-title">答案用紙スタイル<br class="sp-only">リスニング穴埋め演習</h1>
+    <p class="brand-sub">出題箇所の音声をトーン音でマスキング。文脈と和訳から推測し、綴って覚える英検4級〜2級対応トレーニング。</p>
+  </header>
+
+  <section class="section-block" aria-labelledby="grade-heading">
+    <div class="section-head">
+      <h2 id="grade-heading" class="section-title">1. 目標級を選択</h2>
+      <span id="grade-progress-text" class="progress-summary">習得 0 / 0 問</span>
+    </div>
+    <div class="grade-tabs" role="tablist" aria-label="英検級選択">
+      <button type="button" class="grade-tab" data-grade="4" role="tab" aria-selected="true"><span class="grade-name">英検 4級</span><span class="grade-rate" data-rate-grade="4">0%</span></button>
+      <button type="button" class="grade-tab" data-grade="3" role="tab" aria-selected="false"><span class="grade-name">英検 3級</span><span class="grade-rate" data-rate-grade="3">0%</span></button>
+      <button type="button" class="grade-tab" data-grade="p2" role="tab" aria-selected="false"><span class="grade-name">英検 準2級</span><span class="grade-rate" data-rate-grade="p2">0%</span></button>
+      <button type="button" class="grade-tab" data-grade="2" role="tab" aria-selected="false"><span class="grade-name">英検 2級</span><span class="grade-rate" data-rate-grade="2">0%</span></button>
+    </div>
+    <div class="progress-bar-track" aria-hidden="true"><div id="grade-progress-bar" class="progress-bar-fill" style="width: 0%;"></div></div>
+  </section>
+
+  <section class="section-block" aria-labelledby="mode-heading">
+    <div class="section-head"><h2 id="mode-heading" class="section-title">2. 学習モードを選択</h2></div>
+    <div class="mode-list">
+      <button type="button" id="btn-start-mode-a" class="mode-card">
+        <div class="mode-card-top"><span class="mode-badge">モード A</span><span class="mode-meta">1セット 5問</span></div>
+        <div class="mode-name">文脈リスニング穴埋め</div>
+        <p class="mode-desc">対話や文脈の流れを聴き取り、適切な時制・助動詞・句動詞を導き出す実戦演習。</p>
+      </button>
+      <button type="button" id="btn-start-mode-b" class="mode-card">
+        <div class="mode-card-top"><span class="mode-badge">モード B</span><span class="mode-meta">1セット 10問</span></div>
+        <div class="mode-name">スピード1問1答</div>
+        <p class="mode-desc">頻出熟語・前置詞・基本文法をテンポよく反復し、反射で綴れるまで定着させる。</p>
+      </button>
+      <button type="button" id="btn-start-review" class="mode-card mode-card-review">
+        <div class="mode-card-top"><span class="mode-badge badge-review">要復習セッション</span><span id="review-count-badge" class="mode-meta">0 問</span></div>
+        <div class="mode-name">誤答・ヒント使用問題の集中復習</div>
+        <p id="review-card-desc" class="mode-desc">モードA等で間違えた表現をモードB形式で反復。ヒントなしで正解すると復習キューから解除されます。</p>
+      </button>
+    </div>
+  </section>
+
+  <section class="section-block settings-block" aria-labelledby="settings-heading">
+    <div class="section-head"><h2 id="settings-heading" class="section-title">3. 学習設定</h2></div>
+    <div class="settings-grid">
+      <div class="setting-row">
+        <span class="setting-label">音声再生速度</span>
+        <div class="segmented-control" role="group" aria-label="音声再生速度">
+          <button type="button" class="seg-btn" data-speed="0.8">0.8x</button>
+          <button type="button" class="seg-btn" data-speed="1">1.0x</button>
+          <button type="button" class="seg-btn" data-speed="1.2">1.2x</button>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label class="setting-label" for="toggle-auto-advance">モードB 正解後の自動次問遷移</label>
+        <button type="button" id="toggle-auto-advance" class="toggle-btn" role="switch" aria-checked="true">ON</button>
+      </div>
+      <div class="setting-row">
+        <label class="setting-label" for="toggle-serif-font">英文書体（印刷試験風セリフ体）</label>
+        <button type="button" id="toggle-serif-font" class="toggle-btn" role="switch" aria-checked="false">OFF</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="home-footer">
+    <p class="footer-note">学習記録はこのブラウザ内に自動保存されます。音声が出ない場合は端末の消音モードを解除してください。</p>
+  </footer>
+</section>
+
+<!-- ==================== 2. 学習演習画面 ==================== -->
+<section id="view-exercise" class="view" aria-label="学習演習画面" hidden>
+  <header class="exercise-topbar">
+    <div class="topbar-meta">
+      <span id="ex-grade-label" class="meta-grade">英検4級</span><span class="meta-sep">｜</span>
+      <span id="ex-mode-label" class="meta-mode">モードA</span><span class="meta-sep">｜</span>
+      <span id="ex-progress-label" class="meta-progress">1 / 5</span>
+    </div>
+    <button type="button" id="btn-abort-exercise" class="btn-text-quit">中断</button>
+  </header>
+
+  <div id="audio-notice" class="audio-notice" hidden></div>
+
+  <article class="question-sheet">
+    <div class="question-category-row"><span id="ex-category-label" class="category-tag">文法・熟語</span></div>
+    <div id="ex-dialog-prefix" class="dialog-prefix-line" hidden></div>
+    <div class="english-prompt-area" id="ex-english-area">
+      <span id="ex-speaker-b" class="speaker-tag" hidden></span>
+      <span id="ex-before-blank" class="en-segment"></span>
+      <span id="ex-blank-wrapper" class="blank-inline-wrapper">
+        <span id="ex-blank-display" class="blank-underline" aria-hidden="true">____________</span>
+        <span id="ex-correction-inline" class="correction-inline" hidden>
+          <del id="ex-user-wrong" class="wrong-strike"></del>
+          <ins id="ex-correct-ans" class="correct-insert"></ins>
+        </span>
+      </span>
+      <span id="ex-after-blank" class="en-segment"></span>
+    </div>
+    <div class="japanese-area"><span class="ja-label">和訳</span><p id="ex-japanese" class="ja-text"></p></div>
+  </article>
+
+  <div class="audio-control-bar">
+    <button type="button" id="btn-replay-audio" class="btn-audio"><span class="audio-icon" aria-hidden="true">&#9654;</span><span id="btn-replay-label">音声を再生</span></button>
+    <div class="audio-status-box"><span id="audio-status-dot" class="status-dot status-idle" aria-hidden="true"></span><span id="audio-status-text" class="status-text">待機中</span></div>
+    <span id="ex-speed-badge" class="speed-badge">1.0x</span>
+  </div>
+
+  <div id="hint-display-box" class="hint-display-box" hidden><span class="hint-tag">ヒント</span><span id="hint-text" class="hint-text"></span></div>
+
+  <form id="answer-form" class="answer-form" novalidate>
+    <label for="answer-input" class="input-caption">空欄に入る英語を入力（Enterで送信）</label>
+    <div class="input-row">
+      <input type="text" id="answer-input" class="answer-input" placeholder="ここに入力..." autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" inputmode="text" enterkeyhint="done">
+    </div>
+    <div id="action-buttons-row" class="action-buttons-row">
+      <button type="button" id="btn-hint" class="btn-secondary">ヒント (0/2)</button>
+      <button type="submit" id="btn-submit" class="btn-primary">回答する</button>
+      <button type="button" id="btn-skip" class="btn-ghost">わからない</button>
+    </div>
+  </form>
+
+  <section id="grading-panel" class="grading-panel" hidden aria-live="polite">
+    <div id="grading-banner" class="grading-banner">
+      <span id="grading-mark" class="grading-mark" aria-hidden="true">〇</span>
+      <div class="grading-summary"><div id="grading-title" class="grading-title">正解</div><div id="grading-sub" class="grading-sub"></div></div>
+    </div>
+    <div class="grading-answer-detail">
+      <div class="detail-row"><span class="detail-label">正解</span><span id="grading-correct-text" class="detail-value-correct"></span></div>
+      <div id="grading-user-row" class="detail-row" hidden><span class="detail-label">あなたの回答</span><span id="grading-user-text" class="detail-value-wrong"></span></div>
+    </div>
+    <div class="explanation-box"><div class="explanation-label">ポイント解説</div><p id="grading-explanation" class="explanation-text"></p></div>
+    <div class="next-action-row">
+      <button type="button" id="btn-play-full" class="btn-secondary">完全版をもう一度聴く</button>
+      <button type="button" id="btn-next-question" class="btn-primary">次の問題へ</button>
+    </div>
+    <p id="auto-advance-note" class="auto-advance-note" hidden>完全版音声の再生後、自動で次の問題へ進みます…</p>
+  </section>
+</section>
+
+<!-- ==================== 3. リザルト画面 ==================== -->
+<section id="view-result" class="view" aria-label="リザルト画面" hidden>
+  <header class="result-header">
+    <div id="result-mode-meta" class="result-kicker">英検4級 ｜ モードA</div>
+    <h1 class="result-title">演習結果</h1>
+  </header>
+  <div class="result-score-card">
+    <div class="score-fraction">
+      <span id="result-correct-count" class="score-num">0</span><span class="score-slash">/</span><span id="result-total-count" class="score-denom">5</span><span class="score-unit">問正解</span>
+    </div>
+    <div class="score-percent">正答率 <span id="result-accuracy">0</span>%</div>
+  </div>
+  <section class="result-section" aria-labelledby="result-added-heading">
+    <h2 id="result-added-heading" class="result-section-title">今回「要復習」に追加された表現</h2>
+    <ul id="result-added-list" class="result-item-list"></ul>
+    <p id="result-added-empty" class="result-empty-note" hidden>なし（すべて自力で正解しました）</p>
+  </section>
+  <section class="result-section" aria-labelledby="result-cleared-heading">
+    <h2 id="result-cleared-heading" class="result-section-title">今回「要復習」から解除された表現</h2>
+    <ul id="result-cleared-list" class="result-item-list"></ul>
+    <p id="result-cleared-empty" class="result-empty-note" hidden>なし</p>
+  </section>
+  <div class="result-actions">
+    <button type="button" id="btn-result-retry-review" class="btn-primary" hidden>要復習問題を再挑戦する</button>
+    <button type="button" id="btn-result-again" class="btn-secondary">同じ条件でもう1セット</button>
+    <button type="button" id="btn-result-home" class="btn-ghost">ホームへ戻る</button>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- ==================== data.js ==================== -->
+<script>
+window.EIKEN_DATA = {
+  gradeLabels: { "4": "英検 4級", "3": "英検 3級", "p2": "英検 準2級", "2": "英検 2級" },
+  questions: [
+    /* 英検4級 モードA */
+    { id: "g4_a_01", grade: "4", mode: "A", category: "未来表現 (be going to)", dialogPrefix: "A: What are you going to do this Sunday?", beforeBlank: "B: I am", blankAnswer: "going to", acceptableAnswers: [], afterBlank: "visit my grandmother.", japanese: "A: 今度の日曜日は何をする予定ですか？ / B: 祖母を訪ねるつもりです。", explanation: "予定を表す〈be going to + 動詞の原形〉。直前の am と後ろの visit から判断する。" },
+    { id: "g4_a_02", grade: "4", mode: "A", category: "前置詞・熟語 (look for)", dialogPrefix: "A: Why are you under the desk, Ken?", beforeBlank: "B: I am", blankAnswer: "looking for", acceptableAnswers: [], afterBlank: "my pen.", japanese: "A: ケン、どうして机の下にいるのですか？ / B: ペンを探しているところです。", explanation: "look for 〜 で「〜を探す」。I am の後なので進行形 looking for にする。" },
+    { id: "g4_a_03", grade: "4", mode: "A", category: "助動詞 (have to)", dialogPrefix: "A: Can you play soccer with us after school?", beforeBlank: "B: Sorry, I", blankAnswer: "have to", acceptableAnswers: ["must"], afterBlank: "help my mother today.", japanese: "A: 放課後いっしょにサッカーをしませんか？ / B: ごめん、今日は母を手伝わなければなりません。", explanation: "「〜しなければならない」という義務を表す〈have to + 動詞の原形〉。" },
+    { id: "g4_a_04", grade: "4", mode: "A", category: "熟語 (be good at)", dialogPrefix: "A: Your sister plays the piano very well.", beforeBlank: "B: Yes, she is", blankAnswer: "good at", acceptableAnswers: [], afterBlank: "playing music.", japanese: "A: あなたの妹はとても上手にピアノを弾きますね。 / B: ええ、彼女は音楽を演奏するのが得意です。", explanation: "be good at -ing で「〜するのが得意だ」。前置詞 at の後ろは動名詞にする。" },
+    { id: "g4_a_05", grade: "4", mode: "A", category: "比較級", dialogPrefix: "A: Is Mount Fuji taller than Mount Aso?", beforeBlank: "B: Yes, Mount Fuji is", blankAnswer: "taller than", acceptableAnswers: ["higher than"], afterBlank: "Mount Aso.", japanese: "A: 富士山は阿蘇山より高いですか？ / B: はい、富士山は阿蘇山より高いです。", explanation: "2つを比べる比較級〈形容詞 + -er + than〉の形。" },
+
+    /* 英検4級 モードB */
+    { id: "g4_b_01", grade: "4", mode: "B", category: "基本熟語 (get up)", dialogPrefix: "", beforeBlank: "I usually", blankAnswer: "get up", acceptableAnswers: [], afterBlank: "at six thirty.", japanese: "私はたいてい6時30分に起きます。", explanation: "get up で「起床する」。usually とともに習慣を表す現在形で使う。" },
+    { id: "g4_b_02", grade: "4", mode: "B", category: "数量表現 (a lot of)", dialogPrefix: "", beforeBlank: "There are", blankAnswer: "a lot of", acceptableAnswers: ["lots of", "many"], afterBlank: "books in this library.", japanese: "この図書館にはたくさんの本があります。", explanation: "a lot of 〜 で「たくさんの〜」。数えられる名詞にも数えられない名詞にも使える。" },
+    { id: "g4_b_03", grade: "4", mode: "B", category: "基本前置詞 (on)", dialogPrefix: "", beforeBlank: "We have a math test", blankAnswer: "on", acceptableAnswers: [], afterBlank: "Friday morning.", japanese: "私たちは金曜日の朝に数学のテストがあります。", explanation: "曜日や特定の日付・特定の日の朝を表すときは前置詞 on を使う。" },
+    { id: "g4_b_04", grade: "4", mode: "B", category: "一般動詞の過去形", dialogPrefix: "", beforeBlank: "My father", blankAnswer: "went to", acceptableAnswers: [], afterBlank: "Tokyo yesterday.", japanese: "父は昨日東京へ行きました。", explanation: "go の過去形 went と方向を表す前置詞 to をセットで用いる。" },
+    { id: "g4_b_05", grade: "4", mode: "B", category: "助動詞の否定形", dialogPrefix: "", beforeBlank: "You", blankAnswer: "must not", acceptableAnswers: ["mustn't"], afterBlank: "run in the classroom.", japanese: "教室の中で走ってはいけません。", explanation: "must not + 動詞の原形 で「〜してはいけない」という禁止を表す。" },
+    { id: "g4_b_06", grade: "4", mode: "B", category: "基本熟語 (listen to)", dialogPrefix: "", beforeBlank: "Please", blankAnswer: "listen to", acceptableAnswers: [], afterBlank: "your teacher carefully.", japanese: "先生の話を注意深く聞きなさい。", explanation: "listen は自動詞のため、対象をとるときは必ず前置詞 to を伴う。" },
+    { id: "g4_b_07", grade: "4", mode: "B", category: "基本熟語 (wait for)", dialogPrefix: "", beforeBlank: "I will", blankAnswer: "wait for", acceptableAnswers: [], afterBlank: "you at the station.", japanese: "駅であなたを待っています。", explanation: "wait for 〜 で「〜を待つ」。will の後ろなので原形にする。" },
+    { id: "g4_b_08", grade: "4", mode: "B", category: "不定詞の名詞的用法", dialogPrefix: "", beforeBlank: "I", blankAnswer: "want to", acceptableAnswers: ["would like to"], afterBlank: "study English in Canada.", japanese: "私はカナダで英語を勉強したいです。", explanation: "want to + 動詞の原形 で「〜したい」。" },
+    { id: "g4_b_09", grade: "4", mode: "B", category: "基本熟語 (talk about)", dialogPrefix: "", beforeBlank: "Let's", blankAnswer: "talk about", acceptableAnswers: [], afterBlank: "our summer vacation.", japanese: "夏休みについて話しましょう。", explanation: "talk about 〜 で「〜について話す」。Let's の後ろは動詞の原形。" },
+    { id: "g4_b_10", grade: "4", mode: "B", category: "基本前置詞 (with)", dialogPrefix: "", beforeBlank: "She lives", blankAnswer: "with", acceptableAnswers: [], afterBlank: "her parents in Osaka.", japanese: "彼女は大阪で両親と一緒に住んでいます。", explanation: "「〜と一緒に」を表す前置詞 with。三人称単数の lives に注意。" },
+
+    /* 英検3級 モードA */
+    { id: "g3_a_01", grade: "3", mode: "A", category: "現在完了形（継続）", dialogPrefix: "A: How long have you lived in Kyoto?", beforeBlank: "B: I", blankAnswer: "have lived", acceptableAnswers: ["'ve lived"], afterBlank: "here for five years.", japanese: "A: 京都にどのくらい住んでいますか？ / B: 5年間ここに住んでいます。", explanation: "継続を表す現在完了形〈have + 過去分詞〉。for five years とセットで使う。" },
+    { id: "g3_a_02", grade: "3", mode: "A", category: "受動態 (be made of)", dialogPrefix: "A: This table looks very nice and strong.", beforeBlank: "B: Thank you. It is", blankAnswer: "made of", acceptableAnswers: [], afterBlank: "Japanese wood.", japanese: "A: このテーブルはとても素敵で丈夫そうですね。 / B: ありがとう。日本の木で作られています。", explanation: "見た目で材料がわかる場合は〈be made of + 材料〉を使う。" },
+    { id: "g3_a_03", grade: "3", mode: "A", category: "頻出熟語 (look forward to)", dialogPrefix: "A: The school festival is next week.", beforeBlank: "B: Yes, I am", blankAnswer: "looking forward to", acceptableAnswers: [], afterBlank: "it very much.", japanese: "A: 来週は学校祭ですね。 / B: はい、とても楽しみにしています。", explanation: "look forward to 〜 で「〜を楽しみに待つ」。進行形でよく使われる。" },
+    { id: "g3_a_04", grade: "3", mode: "A", category: "不定詞・動名詞 (decide to)", dialogPrefix: "A: Did you choose a club to join?", beforeBlank: "B: Yes, I", blankAnswer: "decided to", acceptableAnswers: [], afterBlank: "join the tennis club.", japanese: "A: 入る部活は決めましたか？ / B: はい、テニス部に入ることに決めました。", explanation: "decide to + 動詞の原形 で「〜することを決める」。文脈から過去形 decided にする。" },
+    { id: "g3_a_05", grade: "3", mode: "A", category: "現在完了形（経験）", dialogPrefix: "A: Have you ever visited Okinawa?", beforeBlank: "B: No, I have", blankAnswer: "never been", acceptableAnswers: ["never visited"], afterBlank: "to Okinawa before.", japanese: "A: 今までに沖縄を訪れたことはありますか？ / B: いいえ、一度も沖縄へ行ったことがありません。", explanation: "「一度も〜へ行ったことがない」は〈have never been to 〜〉で表す。" },
+
+    /* 英検3級 モードB */
+    { id: "g3_b_01", grade: "3", mode: "B", category: "頻出熟語 (take care of)", dialogPrefix: "", beforeBlank: "Please", blankAnswer: "take care of", acceptableAnswers: ["look after"], afterBlank: "my dog while I am away.", japanese: "私が留守の間、私の犬の世話をしてください。", explanation: "take care of 〜 で「〜の世話をする」。" },
+    { id: "g3_b_02", grade: "3", mode: "B", category: "頻出熟語 (be interested in)", dialogPrefix: "", beforeBlank: "My brother is", blankAnswer: "interested in", acceptableAnswers: [], afterBlank: "Japanese history.", japanese: "兄は日本の歴史に興味があります。", explanation: "be interested in 〜 で「〜に興味がある」。人が主語のときは -ed 形にする。" },
+    { id: "g3_b_03", grade: "3", mode: "B", category: "動名詞をとる動詞 (enjoy)", dialogPrefix: "", beforeBlank: "We", blankAnswer: "enjoyed playing", acceptableAnswers: [], afterBlank: "basketball in the park.", japanese: "私たちは公園でバスケットボールをして楽しみました。", explanation: "enjoy は目的語に不定詞ではなく動名詞（-ing）をとる重要動詞。" },
+    { id: "g3_b_04", grade: "3", mode: "B", category: "受動態 (be known for)", dialogPrefix: "", beforeBlank: "This town is", blankAnswer: "known for", acceptableAnswers: ["famous for"], afterBlank: "its beautiful cherry blossoms.", japanese: "この町は美しい桜で知られています。", explanation: "be known for 〜 で「〜で知られている（有名だ）」。" },
+    { id: "g3_b_05", grade: "3", mode: "B", category: "現在完了形（完了）", dialogPrefix: "", beforeBlank: "She has", blankAnswer: "already finished", acceptableAnswers: [], afterBlank: "her homework.", japanese: "彼女はすでに宿題を終えました。", explanation: "「すでに〜してしまった」は have/has + already + 過去分詞 で表す。" },
+    { id: "g3_b_06", grade: "3", mode: "B", category: "形式主語 (It is ... to)", dialogPrefix: "", beforeBlank: "It is important", blankAnswer: "for us to", acceptableAnswers: [], afterBlank: "save water every day.", japanese: "私たちが毎日水を節約することは大切です。", explanation: "〈It is + 形容詞 + for 人 + to 動詞の原形〉の構文。" },
+    { id: "g3_b_07", grade: "3", mode: "B", category: "疑問詞 + to不定詞", dialogPrefix: "", beforeBlank: "Do you know", blankAnswer: "how to", acceptableAnswers: [], afterBlank: "use this new camera?", japanese: "この新しいカメラの使い方を知っていますか？", explanation: "how to + 動詞の原形 で「〜の仕方・どうやって〜するか」。" },
+    { id: "g3_b_08", grade: "3", mode: "B", category: "頻出熟語 (be full of)", dialogPrefix: "", beforeBlank: "The box was", blankAnswer: "full of", acceptableAnswers: ["filled with"], afterBlank: "old photographs.", japanese: "その箱は古い写真でいっぱいでした。", explanation: "be full of 〜 で「〜でいっぱいだ」。" },
+    { id: "g3_b_09", grade: "3", mode: "B", category: "ask 人 to 動詞", dialogPrefix: "", beforeBlank: "Ms. Sato", blankAnswer: "asked me to", acceptableAnswers: ["told me to"], afterBlank: "open the window.", japanese: "佐藤先生は私に窓を開けるように頼みました。", explanation: "ask + 人 + to 動詞の原形 で「人に〜するよう頼む」。" },
+    { id: "g3_b_10", grade: "3", mode: "B", category: "頻出熟語 (depend on)", dialogPrefix: "", beforeBlank: "Our picnic plan will", blankAnswer: "depend on", acceptableAnswers: [], afterBlank: "the weather tomorrow.", japanese: "私たちのピクニックの計画は明日の天気次第です。", explanation: "depend on 〜 で「〜に頼る、〜次第である」。" },
+
+    /* 英検準2級 モードA */
+    { id: "gp2_a_01", grade: "p2", mode: "A", category: "句動詞 (put off)", dialogPrefix: "A: Are we still having the outdoor event tomorrow?", beforeBlank: "B: No, we had to", blankAnswer: "put it off", acceptableAnswers: [], afterBlank: "because of the heavy rain.", japanese: "A: 明日の屋外イベントは予定通り行われますか？ / B: いいえ、大雨のため延期しなければなりませんでした。", explanation: "put off は「〜を延期する」。目的語が代名詞 it のときは put と off の間に挟む。" },
+    { id: "gp2_a_02", grade: "p2", mode: "A", category: "句動詞 (run out of)", dialogPrefix: "A: Why are you going to the supermarket again?", beforeBlank: "B: Because we have", blankAnswer: "run out of", acceptableAnswers: [], afterBlank: "milk and eggs.", japanese: "A: なぜまたスーパーへ行くのですか？ / B: 牛乳と卵を切らしてしまったからです。", explanation: "run out of 〜 で「〜を使い果たす、切らす」。run の過去分詞も run になる。" },
+    { id: "gp2_a_03", grade: "p2", mode: "A", category: "関係代名詞・副詞", dialogPrefix: "A: That restaurant looks very busy today.", beforeBlank: "B: Yes, it is the place", blankAnswer: "where", acceptableAnswers: ["that", "in which"], afterBlank: "my parents first met.", japanese: "A: あのレストランは今日とても混んでいますね。 / B: ええ、そこは私の両親が最初に出会った場所です。", explanation: "先行詞 the place を修飾し、後ろが完全な文（met は自動詞）なので関係副詞 where を使う。" },
+    { id: "gp2_a_04", grade: "p2", mode: "A", category: "接続表現 (even though)", dialogPrefix: "A: Did Mike finish the marathon race?", beforeBlank: "B: Yes, he kept running", blankAnswer: "even though", acceptableAnswers: ["although", "though"], afterBlank: "his leg hurt badly.", japanese: "A: マイクはマラソンを完走しましたか？ / B: はい、脚がひどく痛んだにもかかわらず走り続けました。", explanation: "even though + 主語 + 動詞 で「たとえ〜だとしても、〜だけれども」。" },
+    { id: "gp2_a_05", grade: "p2", mode: "A", category: "現在完了進行形", dialogPrefix: "A: You look really tired, Lisa.", beforeBlank: "B: I", blankAnswer: "have been studying", acceptableAnswers: ["'ve been studying"], afterBlank: "since six this morning.", japanese: "A: リサ、とても疲れているように見えますよ。 / B: 今朝6時からずっと勉強し続けているんです。", explanation: "過去から現在まで動作が途切れず続いていることを表す〈have been -ing〉。" },
+
+    /* 英検準2級 モードB */
+    { id: "gp2_b_01", grade: "p2", mode: "B", category: "句動詞 (give up)", dialogPrefix: "", beforeBlank: "Never", blankAnswer: "give up", acceptableAnswers: [], afterBlank: "your dream even when things are hard.", japanese: "状況が厳しいときでも決して夢をあきらめないでください。", explanation: "give up で「〜をあきらめる」。" },
+    { id: "gp2_b_02", grade: "p2", mode: "B", category: "句動詞 (turn down)", dialogPrefix: "", beforeBlank: "Could you", blankAnswer: "turn down", acceptableAnswers: [], afterBlank: "the radio a little bit?", japanese: "ラジオの音量を少し下げていただけますか？", explanation: "turn down で「（音量などを）下げる、（申し出を）断る」。" },
+    { id: "gp2_b_03", grade: "p2", mode: "B", category: "過去の習慣 (used to)", dialogPrefix: "", beforeBlank: "There", blankAnswer: "used to", acceptableAnswers: [], afterBlank: "be an old bookstore on this corner.", japanese: "かつてこの角には古い本屋がありました。", explanation: "used to + 動詞の原形 で「以前は〜したものだった（今は違う）」。" },
+    { id: "gp2_b_04", grade: "p2", mode: "B", category: "接続表現 (as soon as)", dialogPrefix: "", beforeBlank: "Call me", blankAnswer: "as soon as", acceptableAnswers: [], afterBlank: "you arrive at the airport.", japanese: "空港に到着したらすぐに電話してください。", explanation: "as soon as 〜 で「〜するとすぐに」。時を表す副詞節なので未来のことも現在形で表す。" },
+    { id: "gp2_b_05", grade: "p2", mode: "B", category: "目的表現 (in order to)", dialogPrefix: "", beforeBlank: "She left home early", blankAnswer: "in order to", acceptableAnswers: ["so as to"], afterBlank: "catch the first train.", japanese: "彼女は始発電車に乗るために早く家を出ました。", explanation: "in order to + 動詞の原形 で「〜するために」。目的を明確に示す。" },
+    { id: "gp2_b_06", grade: "p2", mode: "B", category: "使役動詞 (make)", dialogPrefix: "", beforeBlank: "That funny movie", blankAnswer: "made everyone", acceptableAnswers: [], afterBlank: "laugh out loud.", japanese: "そのおもしろい映画はみんなを大笑いさせました。", explanation: "〈make + 目的語 + 動詞の原形〉で「〜に…させる」。to はつけない。" },
+    { id: "gp2_b_07", grade: "p2", mode: "B", category: "分詞の後置修飾", dialogPrefix: "", beforeBlank: "The language", blankAnswer: "spoken in", acceptableAnswers: ["used in"], afterBlank: "Brazil is Portuguese.", japanese: "ブラジルで話されている言語はポルトガル語です。", explanation: "「〜で話されている」という受動の意味なので過去分詞 spoken で後ろから修飾する。" },
+    { id: "gp2_b_08", grade: "p2", mode: "B", category: "忠告の助動詞 (had better)", dialogPrefix: "", beforeBlank: "You", blankAnswer: "had better", acceptableAnswers: ["'d better"], afterBlank: "take an umbrella with you.", japanese: "傘を持っていったほうがよいですよ。", explanation: "had better + 動詞の原形 で「〜したほうがよい（しないとまずい）」。" },
+    { id: "gp2_b_09", grade: "p2", mode: "B", category: "熟語 (be proud of)", dialogPrefix: "", beforeBlank: "Her parents are very", blankAnswer: "proud of", acceptableAnswers: [], afterBlank: "her hard work.", japanese: "彼女の両親は彼女の努力をとても誇りに思っています。", explanation: "be proud of 〜 で「〜を誇りに思う」。" },
+    { id: "gp2_b_10", grade: "p2", mode: "B", category: "熟語 (instead of)", dialogPrefix: "", beforeBlank: "I walked to school", blankAnswer: "instead of", acceptableAnswers: [], afterBlank: "taking the bus.", japanese: "私はバスに乗る代わりに学校まで歩きました。", explanation: "instead of 〜 で「〜の代わりに」。前置詞 of の後ろは動名詞にする。" },
+
+    /* 英検2級 モードA */
+    { id: "g2_a_01", grade: "2", mode: "A", category: "助動詞 + 完了形 (should have)", dialogPrefix: "A: Oh no, the museum is already closed!", beforeBlank: "B: We", blankAnswer: "should have checked", acceptableAnswers: [], afterBlank: "the opening hours beforehand.", japanese: "A: しまった、美術館はもう閉まっているよ！ / B: 事前に開館時間を確認しておくべきだったね。", explanation: "〈should have + 過去分詞〉で「（実際はしなかったが）〜すべきだったのに」という後悔を表す。" },
+    { id: "g2_a_02", grade: "2", mode: "A", category: "仮定法過去完了", dialogPrefix: "A: I missed the important announcement yesterday.", beforeBlank: "B: If I had known, I", blankAnswer: "would have told", acceptableAnswers: ["'d have told"], afterBlank: "you right away.", japanese: "A: 昨日、大事な発表を聞き逃しました。 / B: もし知っていたら、すぐにあなたに伝えていたのに。", explanation: "過去の事実に反する仮定〈If S had p.p., S would have p.p.〉の帰結節。" },
+    { id: "g2_a_03", grade: "2", mode: "A", category: "熟語 (in spite of)", dialogPrefix: "A: The outdoor concert was a huge success.", beforeBlank: "B: Yes,", blankAnswer: "in spite of", acceptableAnswers: ["despite"], afterBlank: "the strong wind, many people stayed.", japanese: "A: 屋外コンサートは大成功でしたね。 / B: ええ、強い風にもかかわらず、多くの人が残りました。", explanation: "in spite of + 名詞句 で「〜にもかかわらず」。文脈と直後の名詞句 the strong wind に合わせる。" },
+    { id: "g2_a_04", grade: "2", mode: "A", category: "助動詞 + 完了形 (must have)", dialogPrefix: "A: The streets are completely wet this morning.", beforeBlank: "B: It", blankAnswer: "must have rained", acceptableAnswers: [], afterBlank: "heavily during the night.", japanese: "A: 今朝は道路が完全に濡れていますね。 / B: 夜のうちに激しく雨が降ったに違いありません。", explanation: "〈must have + 過去分詞〉で「（過去に）〜したに違いない」という強い推量を表す。" },
+    { id: "g2_a_05", grade: "2", mode: "A", category: "上級表現 (be supposed to)", dialogPrefix: "A: Isn't Tom coming to the meeting today?", beforeBlank: "B: He was", blankAnswer: "supposed to", acceptableAnswers: [], afterBlank: "attend, but his flight was delayed.", japanese: "A: トムは今日の会議に来ないのですか？ / B: 出席する予定だったのですが、飛行機が遅れました。", explanation: "be supposed to 〜 で「〜することになっている」。過去形では予定の未実現を表す。" },
+
+    /* 英検2級 モードB */
+    { id: "g2_b_01", grade: "2", mode: "B", category: "慣用句 (make sense)", dialogPrefix: "", beforeBlank: "His explanation does not", blankAnswer: "make sense", acceptableAnswers: [], afterBlank: "to me at all.", japanese: "彼の説明は私にはまったく意味が通りません。", explanation: "make sense で「意味をなす、道理にかなう」。" },
+    { id: "g2_b_02", grade: "2", mode: "B", category: "前置詞句 (regardless of)", dialogPrefix: "", beforeBlank: "Everyone can join the club", blankAnswer: "regardless of", acceptableAnswers: [], afterBlank: "age or experience.", japanese: "年齢や経験にかかわらず、誰でもそのクラブに参加できます。", explanation: "regardless of 〜 で「〜にかかわらず、〜を問わず」。" },
+    { id: "g2_b_03", grade: "2", mode: "B", category: "動名詞の慣用 (be used to)", dialogPrefix: "", beforeBlank: "I am", blankAnswer: "used to speaking", acceptableAnswers: ["accustomed to speaking"], afterBlank: "in front of large groups.", japanese: "私は大勢の前で話すことに慣れています。", explanation: "be used to -ing で「〜することに慣れている」。to は前置詞なので動名詞が続く。" },
+    { id: "g2_b_04", grade: "2", mode: "B", category: "熟語 (prevent ... from)", dialogPrefix: "", beforeBlank: "The thick fog", blankAnswer: "prevented the plane from", acceptableAnswers: ["stopped the plane from", "kept the plane from"], afterBlank: "landing on time.", japanese: "濃い霧のせいで飛行機は定刻に着陸できませんでした。", explanation: "prevent A from -ing で「Aが〜するのを妨げる（Aは霧のせいで〜できない）」。" },
+    { id: "g2_b_05", grade: "2", mode: "B", category: "熟語 (have difficulty -ing)", dialogPrefix: "", beforeBlank: "Many learners", blankAnswer: "have difficulty", acceptableAnswers: ["have trouble", "have a hard time"], afterBlank: "understanding fast speech.", japanese: "多くの学習者が速い話し言葉を理解するのに苦労します。", explanation: "have difficulty (in) -ing で「〜するのに苦労する」。" },
+    { id: "g2_b_06", grade: "2", mode: "B", category: "仮定法 (It is time)", dialogPrefix: "", beforeBlank: "It is high time we", blankAnswer: "took action", acceptableAnswers: ["started"], afterBlank: "against climate change.", japanese: "気候変動に対して私たちが行動を起こすべき時が来ています。", explanation: "It is (high) time + S + 過去形 で「もう〜してもよいころだ」。仮定法過去を用いる。" },
+    { id: "g2_b_07", grade: "2", mode: "B", category: "熟語 (pay attention to)", dialogPrefix: "", beforeBlank: "You should", blankAnswer: "pay attention to", acceptableAnswers: [], afterBlank: "small details in the contract.", japanese: "契約書の細部に注意を払うべきです。", explanation: "pay attention to 〜 で「〜に注意を払う」。" },
+    { id: "g2_b_08", grade: "2", mode: "B", category: "熟語 (take advantage of)", dialogPrefix: "", beforeBlank: "Let's", blankAnswer: "take advantage of", acceptableAnswers: [], afterBlank: "this free online course.", japanese: "この無料オンライン講座を有効活用しましょう。", explanation: "take advantage of 〜 で「〜を利用する、活用する」。" },
+    { id: "g2_b_09", grade: "2", mode: "B", category: "分詞構文 / 慣用", dialogPrefix: "", beforeBlank: "Generally", blankAnswer: "speaking", acceptableAnswers: [], afterBlank: "winter is drier than summer in Tokyo.", japanese: "一般的に言って、東京の冬は夏より乾燥しています。", explanation: "Generally speaking で「一般的に言って」を表す慣用的な独立分詞構文。" },
+    { id: "g2_b_10", grade: "2", mode: "B", category: "熟語 (deal with)", dialogPrefix: "", beforeBlank: "The company needs to", blankAnswer: "deal with", acceptableAnswers: ["handle", "cope with"], afterBlank: "customer complaints quickly.", japanese: "その会社は顧客からの苦情に素早く対処する必要があります。", explanation: "deal with 〜 で「（問題や仕事に）対処する、取り組む」。" }
+  ]
+};
+</script>
+
+<!-- ==================== storage.js ==================== -->
+<script>
+window.StorageManager = (function () {
+  var STORAGE_KEY = "eiken_sheet_app_v1";
+  var DEFAULT_STATE = {
+    settings: { grade: "4", speed: 1.0, autoAdvanceModeB: true, serifFont: false },
+    stats: { attemptedIds: [], masteredIds: [] },
+    reviewQueue: []
+  };
+  var memoryFallbackState = null;
+
+  function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+
+  function uniqueStrings(arr) {
+    var seen = {}, out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var val = arr[i];
+      if (typeof val === "string" && val.length > 0 && !seen[val]) { seen[val] = true; out.push(val); }
+    }
+    return out;
+  }
+
+  function sanitizeState(raw) {
+    var base = cloneDefault();
+    if (!raw || typeof raw !== "object") return base;
+    if (raw.settings && typeof raw.settings === "object") {
+      if (["4", "3", "p2", "2"].indexOf(raw.settings.grade) !== -1) base.settings.grade = raw.settings.grade;
+      if ([0.8, 1, 1.0, 1.2].indexOf(Number(raw.settings.speed)) !== -1) base.settings.speed = Number(raw.settings.speed);
+      if (typeof raw.settings.autoAdvanceModeB === "boolean") base.settings.autoAdvanceModeB = raw.settings.autoAdvanceModeB;
+      if (typeof raw.settings.serifFont === "boolean") base.settings.serifFont = raw.settings.serifFont;
+    }
+    if (raw.stats && typeof raw.stats === "object") {
+      if (Array.isArray(raw.stats.attemptedIds)) base.stats.attemptedIds = uniqueStrings(raw.stats.attemptedIds);
+      if (Array.isArray(raw.stats.masteredIds)) base.stats.masteredIds = uniqueStrings(raw.stats.masteredIds);
+    }
+    if (Array.isArray(raw.reviewQueue)) base.reviewQueue = uniqueStrings(raw.reviewQueue);
+    return base;
+  }
+
+  function load() {
+    if (memoryFallbackState !== null) return memoryFallbackState;
+    try {
+      var text = window.localStorage.getItem(STORAGE_KEY);
+      memoryFallbackState = text ? sanitizeState(JSON.parse(text)) : cloneDefault();
+    } catch (err) {
+      memoryFallbackState = cloneDefault();
+    }
+    return memoryFallbackState;
+  }
+
+  function save(state) {
+    memoryFallbackState = sanitizeState(state);
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryFallbackState)); } catch (err) {}
+  }
+
+  function getSettings() { return load().settings; }
+
+  function updateSettings(partial) {
+    var state = load();
+    for (var key in partial) {
+      if (Object.prototype.hasOwnProperty.call(partial, key)) state.settings[key] = partial[key];
+    }
+    save(state);
+    return state.settings;
+  }
+
+  function recordAttempt(questionId, isMasteredWithoutHint) {
+    var state = load();
+    if (state.stats.attemptedIds.indexOf(questionId) === -1) state.stats.attemptedIds.push(questionId);
+    if (isMasteredWithoutHint && state.stats.masteredIds.indexOf(questionId) === -1) state.stats.masteredIds.push(questionId);
+    save(state);
+  }
+
+  function addToReviewQueue(questionId) {
+    var state = load();
+    if (state.reviewQueue.indexOf(questionId) === -1) { state.reviewQueue.push(questionId); save(state); return true; }
+    return false;
+  }
+
+  function removeFromReviewQueue(questionId) {
+    var state = load();
+    var idx = state.reviewQueue.indexOf(questionId);
+    if (idx !== -1) { state.reviewQueue.splice(idx, 1); save(state); return true; }
+    return false;
+  }
+
+  function getReviewQueue() { return load().reviewQueue.slice(); }
+  function getStats() { return load().stats; }
+
+  return { load: load, getSettings: getSettings, updateSettings: updateSettings, recordAttempt: recordAttempt,
+    addToReviewQueue: addToReviewQueue, removeFromReviewQueue: removeFromReviewQueue, getReviewQueue: getReviewQueue, getStats: getStats };
+})();
+</script>
+
+<!-- ==================== audio.js ==================== -->
+<script>
+window.AudioEngine = (function () {
+  var audioCtx = null, activeOscillator = null, activeGain = null, activeTimers = [];
+  var sequenceToken = 0, cachedEnglishVoice = null, voiceSearchDone = false, onStatusCallback = null;
+
+  function setStatusHandler(fn) { onStatusCallback = fn; }
+  function emitStatus(stateName, label) { if (typeof onStatusCallback === "function") onStatusCallback(stateName, label); }
+
+  function isSpeechSupported() {
+    return typeof window !== "undefined" && "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+  }
+
+  function pickEnglishVoice() {
+    if (!isSpeechSupported()) return null;
+    try {
+      var voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return null;
+      voiceSearchDone = true;
+      var preferredLangs = ["en-US", "en-GB", "en_US", "en_GB"];
+      for (var p = 0; p < preferredLangs.length; p++) {
+        for (var i = 0; i < voices.length; i++) {
+          if (voices[i].lang === preferredLangs[p]) { cachedEnglishVoice = voices[i]; return cachedEnglishVoice; }
+        }
+      }
+      for (var j = 0; j < voices.length; j++) {
+        if (voices[j].lang && voices[j].lang.toLowerCase().indexOf("en") === 0) { cachedEnglishVoice = voices[j]; return cachedEnglishVoice; }
+      }
+    } catch (err) { return null; }
+    return null;
+  }
+
+  if (isSpeechSupported() && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+    try { window.speechSynthesis.onvoiceschanged = function () { pickEnglishVoice(); }; } catch (err) {}
+  }
+
+  function ensureAudioContext() {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) { try { audioCtx = new Ctx(); } catch (err) { return null; } }
+    if (audioCtx && audioCtx.state === "suspended") { try { audioCtx.resume(); } catch (err) {} }
+    return audioCtx;
+  }
+
+  function clearAllTimers() {
+    for (var i = 0; i < activeTimers.length; i++) clearTimeout(activeTimers[i]);
+    activeTimers = [];
+  }
+
+  function stopOscillator() {
+    if (activeOscillator) { try { activeOscillator.stop(); activeOscillator.disconnect(); } catch (err) {} activeOscillator = null; }
+    if (activeGain) { try { activeGain.disconnect(); } catch (err) {} activeGain = null; }
+  }
+
+  function stopAll() {
+    sequenceToken += 1;
+    clearAllTimers();
+    stopOscillator();
+    if (isSpeechSupported()) { try { window.speechSynthesis.cancel(); } catch (err) {} }
+    emitStatus("idle", "待機中");
+  }
+
+  function stripSpeakerLabel(text) {
+    if (!text) return "";
+    return text.replace(/^[A-Z]:\s*/i, "").trim();
+  }
+
+  function speakSegment(text, speed, pitch, token) {
+    return new Promise(function (resolve) {
+      if (token !== sequenceToken) { resolve({ ok: false, aborted: true }); return; }
+      var cleanText = (text || "").trim();
+      if (!cleanText) { resolve({ ok: true, aborted: false }); return; }
+      if (!isSpeechSupported()) {
+        var fallbackMs = Math.min(2400, Math.max(450, cleanText.length * 45));
+        var fbTimer = setTimeout(function () { resolve({ ok: false, unsupported: true, aborted: token !== sequenceToken }); }, fallbackMs);
+        activeTimers.push(fbTimer);
+        return;
+      }
+      var settled = false, safetyTimer = null;
+      function finish(result) {
+        if (settled) return;
+        settled = true;
+        if (safetyTimer) clearTimeout(safetyTimer);
+        resolve(result);
+      }
+      try {
+        var utter = new window.SpeechSynthesisUtterance(cleanText);
+        var voice = cachedEnglishVoice || pickEnglishVoice();
+        if (voice) utter.voice = voice;
+        utter.lang = "en-US";
+        utter.rate = speed || 1.0;
+        utter.pitch = pitch || 1.0;
+        utter.onend = function () { finish({ ok: true, aborted: token !== sequenceToken }); };
+        utter.onerror = function () { finish({ ok: false, error: true, aborted: token !== sequenceToken }); };
+        var estimatedMs = Math.max(2500, Math.round((cleanText.length * 105) / (speed || 1.0)) + 1600);
+        safetyTimer = setTimeout(function () { finish({ ok: true, timedOut: true, aborted: token !== sequenceToken }); }, estimatedMs);
+        activeTimers.push(safetyTimer);
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        finish({ ok: false, error: true, aborted: token !== sequenceToken });
+      }
+    });
+  }
+
+  function playMaskTone(durationSec, token) {
+    return new Promise(function (resolve) {
+      if (token !== sequenceToken) { resolve({ aborted: true }); return; }
+      var duration = durationSec || 0.55;
+      var ctx = ensureAudioContext();
+      emitStatus("masking", "マスキング中");
+      if (ctx) {
+        try {
+          var now = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.035);
+          gain.gain.setValueAtTime(0.18, Math.max(now + 0.04, now + duration - 0.05));
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+          activeOscillator = osc;
+          activeGain = gain;
+        } catch (err) {}
+      }
+      var timer = setTimeout(function () { stopOscillator(); resolve({ aborted: token !== sequenceToken }); }, Math.round(duration * 1000) + 30);
+      activeTimers.push(timer);
+    });
+  }
+
+  function pauseMs(ms, token) {
+    return new Promise(function (resolve) {
+      if (token !== sequenceToken) { resolve({ aborted: true }); return; }
+      var timer = setTimeout(function () { resolve({ aborted: token !== sequenceToken }); }, ms);
+      activeTimers.push(timer);
+    });
+  }
+
+  function playMaskedQuestion(question, speed) {
+    stopAll();
+    ensureAudioContext();
+    var token = sequenceToken;
+    var rate = speed || 1.0;
+    var hasDialog = Boolean(question.dialogPrefix && question.dialogPrefix.trim().length > 0);
+    var prefixLine = stripSpeakerLabel(question.dialogPrefix);
+    var beforeText = stripSpeakerLabel(question.beforeBlank);
+    var afterText = (question.afterBlank || "").trim();
+    var secondPitch = hasDialog ? 0.88 : 1.0;
+    emitStatus("speaking", "発話中");
+    return Promise.resolve()
+      .then(function () {
+        if (hasDialog) {
+          return speakSegment(prefixLine, rate, 1.0, token).then(function (res) {
+            if (res.aborted) return res;
+            return pauseMs(260, token);
+          });
+        }
+        return { ok: true, aborted: false };
+      })
+      .then(function (res) {
+        if (res.aborted || token !== sequenceToken) return { aborted: true };
+        emitStatus("speaking", "発話中");
+        return speakSegment(beforeText, rate, secondPitch, token);
+      })
+      .then(function (res) {
+        if (res.aborted || token !== sequenceToken) return { aborted: true };
+        return playMaskTone(0.55, token);
+      })
+      .then(function (res) {
+        if (res.aborted || token !== sequenceToken) return { aborted: true };
+        if (afterText.length > 0) { emitStatus("speaking", "発話中"); return speakSegment(afterText, rate, secondPitch, token); }
+        return { ok: true, aborted: false };
+      })
+      .then(function () {
+        if (token === sequenceToken) emitStatus("idle", "待機中");
+        return { aborted: token !== sequenceToken, speechAvailable: isSpeechSupported(), voiceFound: Boolean(cachedEnglishVoice || pickEnglishVoice()) };
+      });
+  }
+
+  function playFullQuestion(question, speed) {
+    stopAll();
+    ensureAudioContext();
+    var token = sequenceToken;
+    var rate = speed || 1.0;
+    var hasDialog = Boolean(question.dialogPrefix && question.dialogPrefix.trim().length > 0);
+    var prefixLine = stripSpeakerLabel(question.dialogPrefix);
+    var beforeText = stripSpeakerLabel(question.beforeBlank);
+    var fullSecondSentence = [beforeText, question.blankAnswer, (question.afterBlank || "").trim()]
+      .filter(function (part) { return part && part.length > 0; }).join(" ");
+    var secondPitch = hasDialog ? 0.88 : 1.0;
+    emitStatus("speaking", "完全版再生中");
+    return Promise.resolve()
+      .then(function () {
+        if (hasDialog) {
+          return speakSegment(prefixLine, rate, 1.0, token).then(function (res) {
+            if (res.aborted) return res;
+            return pauseMs(240, token);
+          });
+        }
+        return { ok: true, aborted: false };
+      })
+      .then(function (res) {
+        if (res.aborted || token !== sequenceToken) return { aborted: true };
+        emitStatus("speaking", "完全版再生中");
+        return speakSegment(fullSecondSentence, rate, secondPitch, token);
+      })
+      .then(function () {
+        if (token === sequenceToken) emitStatus("idle", "待機中");
+        return { aborted: token !== sequenceToken, speechAvailable: isSpeechSupported() };
+      });
+  }
+
+  function getEnvironmentWarning() {
+    if (!isSpeechSupported()) return "このブラウザでは音声読み上げに対応していません。ChromeまたはSafariで開いてください（英文と和訳だけでも演習は続けられます）。";
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices(); } catch (err) { voices = []; }
+    if (voiceSearchDone && voices.length === 0) return "英語の音声データが見つかりませんでした。マスキング音と画面のテキストで学習を進められます。";
+    return "";
+  }
+
+  return { setStatusHandler: setStatusHandler, playMaskedQuestion: playMaskedQuestion, playFullQuestion: playFullQuestion,
+    stopAll: stopAll, getEnvironmentWarning: getEnvironmentWarning, ensureAudioContext: ensureAudioContext };
+})();
+</script>
+
+<!-- ==================== 環境チェック（アプリ内ブラウザ・読み上げ） ==================== -->
+<script>
+(function () {
+  var ua = navigator.userAgent || "";
+  var isLine = /\bLine\//i.test(ua);
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var isInApp = isLine ||
+    /FBAN|FBAV|Instagram|Twitter|MicroMessenger|KAKAOTALK|YJApp|GSA\//i.test(ua) ||
+    (isAndroid && /; wv\)/.test(ua));
+  var isWebUrl = /^https?:$/.test(location.protocol);
+
+  // 1. LINEで開かれたら、外部ブラウザで開き直す（URLで共有したときに有効）
+  if (isLine && isWebUrl && !/[?&]openExternalBrowser=1/.test(location.search)) {
+    var base = location.href.replace(/#.*$/, "");
+    var sep = base.indexOf("?") === -1 ? "?" : "&";
+    location.replace(base + sep + "openExternalBrowser=1" + location.hash);
+    return;
+  }
+
+  function openInChrome() {
+    var noScheme = location.href.replace(/^https?:\/\//, "");
+    var scheme = location.protocol.replace(":", "");
+    location.href = "intent://" + noScheme + "#Intent;scheme=" + scheme + ";package=com.android.chrome;end";
+  }
+
+  function copyUrl(btn) {
+    var url = location.href.replace(/[?&]openExternalBrowser=1/, "");
+    function done() { btn.textContent = "コピーしました"; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done, function () { window.prompt("このURLをコピーしてください", url); });
+    } else {
+      window.prompt("このURLをコピーしてください", url);
+    }
+  }
+
+  function showInAppBanner() {
+    var box = document.getElementById("banner-inapp");
+    if (!box) return;
+    var howTo = isIOS
+      ? "右下（または右上）のメニューから「Safariで開く」を選んでください。"
+      : "右上のメニューから「ブラウザで開く」を選ぶか、下のボタンを押してください。";
+    var html = "<p><strong>アプリ内ブラウザで開いています。</strong>音声読み上げや学習記録の保存が正しく動かないことがあります。ChromeまたはSafariで開いてください。</p>" +
+      "<p>" + howTo + "</p><div class='env-banner-actions'>";
+    if (isAndroid && isWebUrl) html += "<button type='button' class='primary' id='btn-open-chrome'>Chromeで開く</button>";
+    if (isWebUrl) html += "<button type='button' id='btn-copy-url'>URLをコピー</button>";
+    html += "</div>";
+    box.innerHTML = html;
+    box.hidden = false;
+    var b1 = document.getElementById("btn-open-chrome");
+    if (b1) b1.addEventListener("click", openInChrome);
+    var b2 = document.getElementById("btn-copy-url");
+    if (b2) b2.addEventListener("click", function () { copyUrl(b2); });
+  }
+
+  function showSpeechBanner() {
+    var box = document.getElementById("banner-speech");
+    if (!box) return;
+    box.innerHTML = "<p><strong>このブラウザでは音声読み上げに対応していません。</strong></p>" +
+      "<p>ChromeまたはSafariで開いてください。英文と和訳だけでも演習は続けられます。</p>";
+    box.hidden = false;
+  }
+
+  // 2. 読み上げが使えるか確認（音声データが無い場合も「非対応」とみなす）
+  function checkSpeech(cb) {
+    if (!("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance !== "function") { cb(false); return; }
+    var voices = [];
+    try { voices = window.speechSynthesis.getVoices(); } catch (e) {}
+    if (voices && voices.length > 0) { cb(true); return; }
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      var v = [];
+      try { v = window.speechSynthesis.getVoices(); } catch (e) {}
+      cb(Boolean(v && v.length > 0));
+    }
+    try { window.speechSynthesis.addEventListener("voiceschanged", finish); } catch (e) {}
+    setTimeout(finish, 2000);
+  }
+
+  function run() {
+    if (isInApp) showInAppBanner();
+    checkSpeech(function (ok) { if (!ok) showSpeechBanner(); });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
+})();
+</script>
+
+<!-- ==================== app.js ==================== -->
+<script>
+(function () {
+  var data = null, storage = null, audio = null;
+  var session = { mode: "A", grade: "4", questions: [], index: 0, hintLevel: 0, answered: false, correctCount: 0, addedReviewIds: [], clearedReviewIds: [], autoAdvanceTimer: null };
+  var dom = {};
+
+  function $(id) { return document.getElementById(id); }
+
+  function collectDom() {
+    dom = {
+      viewHome: $("view-home"), viewExercise: $("view-exercise"), viewResult: $("view-result"),
+      gradeTabs: document.querySelectorAll(".grade-tab"), gradeProgressText: $("grade-progress-text"), gradeProgressBar: $("grade-progress-bar"),
+      btnStartModeA: $("btn-start-mode-a"), btnStartModeB: $("btn-start-mode-b"), btnStartReview: $("btn-start-review"),
+      reviewCountBadge: $("review-count-badge"), reviewCardDesc: $("review-card-desc"),
+      speedButtons: document.querySelectorAll(".seg-btn[data-speed]"), toggleAutoAdvance: $("toggle-auto-advance"), toggleSerifFont: $("toggle-serif-font"),
+      exGradeLabel: $("ex-grade-label"), exModeLabel: $("ex-mode-label"), exProgressLabel: $("ex-progress-label"),
+      btnAbortExercise: $("btn-abort-exercise"), audioNotice: $("audio-notice"),
+      exCategoryLabel: $("ex-category-label"), exDialogPrefix: $("ex-dialog-prefix"), exSpeakerB: $("ex-speaker-b"),
+      exBeforeBlank: $("ex-before-blank"), exBlankDisplay: $("ex-blank-display"), exCorrectionInline: $("ex-correction-inline"),
+      exUserWrong: $("ex-user-wrong"), exCorrectAns: $("ex-correct-ans"), exAfterBlank: $("ex-after-blank"), exJapanese: $("ex-japanese"),
+      btnReplayAudio: $("btn-replay-audio"), btnReplayLabel: $("btn-replay-label"), audioStatusDot: $("audio-status-dot"),
+      audioStatusText: $("audio-status-text"), exSpeedBadge: $("ex-speed-badge"),
+      hintDisplayBox: $("hint-display-box"), hintText: $("hint-text"),
+      answerForm: $("answer-form"), answerInput: $("answer-input"), actionButtonsRow: $("action-buttons-row"),
+      btnHint: $("btn-hint"), btnSubmit: $("btn-submit"), btnSkip: $("btn-skip"),
+      gradingPanel: $("grading-panel"), gradingBanner: $("grading-banner"), gradingMark: $("grading-mark"),
+      gradingTitle: $("grading-title"), gradingSub: $("grading-sub"), gradingCorrectText: $("grading-correct-text"),
+      gradingUserRow: $("grading-user-row"), gradingUserText: $("grading-user-text"), gradingExplanation: $("grading-explanation"),
+      btnPlayFull: $("btn-play-full"), btnNextQuestion: $("btn-next-question"), autoAdvanceNote: $("auto-advance-note"),
+      resultModeMeta: $("result-mode-meta"), resultCorrectCount: $("result-correct-count"), resultTotalCount: $("result-total-count"),
+      resultAccuracy: $("result-accuracy"), resultAddedList: $("result-added-list"), resultAddedEmpty: $("result-added-empty"),
+      resultClearedList: $("result-cleared-list"), resultClearedEmpty: $("result-cleared-empty"),
+      btnResultRetryReview: $("btn-result-retry-review"), btnResultAgain: $("btn-result-again"), btnResultHome: $("btn-result-home")
+    };
+  }
+
+  function clearAutoAdvanceTimer() {
+    if (session.autoAdvanceTimer !== null) { clearTimeout(session.autoAdvanceTimer); session.autoAdvanceTimer = null; }
+  }
+
+  function showView(viewName) {
+    dom.viewHome.hidden = viewName !== "home";
+    dom.viewExercise.hidden = viewName !== "exercise";
+    dom.viewResult.hidden = viewName !== "result";
+    try { window.scrollTo({ top: 0, behavior: "auto" }); } catch (err) { window.scrollTo(0, 0); }
+  }
+
+  function findQuestionById(id) {
+    for (var i = 0; i < data.questions.length; i++) { if (data.questions[i].id === id) return data.questions[i]; }
+    return null;
+  }
+
+  function getQuestionsByGrade(grade) { return data.questions.filter(function (q) { return q.grade === grade; }); }
+
+  function shuffleArray(list) {
+    var arr = list.slice();
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function renderHome() {
+    var settings = storage.getSettings();
+    var stats = storage.getStats();
+    var reviewQueue = storage.getReviewQueue();
+    document.body.classList.toggle("use-serif", Boolean(settings.serifFont));
+
+    for (var i = 0; i < dom.gradeTabs.length; i++) {
+      var tab = dom.gradeTabs[i];
+      var g = tab.getAttribute("data-grade");
+      var isSelected = g === settings.grade;
+      tab.setAttribute("aria-selected", isSelected ? "true" : "false");
+      var gradeQuestions = getQuestionsByGrade(g);
+      var masteredInGrade = 0;
+      for (var k = 0; k < gradeQuestions.length; k++) {
+        if (stats.masteredIds.indexOf(gradeQuestions[k].id) !== -1) masteredInGrade += 1;
+      }
+      var rate = gradeQuestions.length > 0 ? Math.round((masteredInGrade / gradeQuestions.length) * 100) : 0;
+      var rateEl = tab.querySelector("[data-rate-grade='" + g + "']");
+      if (rateEl) rateEl.textContent = rate + "%";
+      if (isSelected) {
+        dom.gradeProgressText.textContent = "習得 " + masteredInGrade + " / " + gradeQuestions.length + " 問";
+        dom.gradeProgressBar.style.width = rate + "%";
+      }
+    }
+
+    dom.reviewCountBadge.textContent = reviewQueue.length + " 問";
+    if (reviewQueue.length === 0) {
+      dom.btnStartReview.classList.add("is-empty");
+      dom.reviewCardDesc.textContent = "現在、要復習キューは空です。モードAやモードBで誤答・ヒント使用した問題がここに登録されます。";
+    } else {
+      dom.btnStartReview.classList.remove("is-empty");
+      dom.reviewCardDesc.textContent = "モードA等で間違えた表現をモードB形式で反復。ヒントなしで正解すると復習キューから解除されます。";
+    }
+
+    for (var s = 0; s < dom.speedButtons.length; s++) {
+      var btn = dom.speedButtons[s];
+      var sp = Number(btn.getAttribute("data-speed"));
+      btn.classList.toggle("active", Math.abs(sp - settings.speed) < 0.01);
+    }
+    dom.toggleAutoAdvance.setAttribute("aria-checked", settings.autoAdvanceModeB ? "true" : "false");
+    dom.toggleAutoAdvance.textContent = settings.autoAdvanceModeB ? "ON" : "OFF";
+    dom.toggleSerifFont.setAttribute("aria-checked", settings.serifFont ? "true" : "false");
+    dom.toggleSerifFont.textContent = settings.serifFont ? "ON" : "OFF";
+  }
+
+  function startSession(mode) {
+    clearAutoAdvanceTimer();
+    audio.stopAll();
+    audio.ensureAudioContext();
+    var settings = storage.getSettings();
+    var selectedGrade = settings.grade;
+    var pool = [];
+
+    if (mode === "A") {
+      pool = shuffleArray(data.questions.filter(function (q) { return q.grade === selectedGrade && q.mode === "A"; })).slice(0, 5);
+    } else if (mode === "B") {
+      pool = shuffleArray(data.questions.filter(function (q) { return q.grade === selectedGrade && q.mode === "B"; })).slice(0, 10);
+    } else if (mode === "REVIEW") {
+      var queueIds = storage.getReviewQueue();
+      var gradeMatched = [], otherGrade = [];
+      for (var i = 0; i < queueIds.length; i++) {
+        var qObj = findQuestionById(queueIds[i]);
+        if (qObj) { (qObj.grade === selectedGrade ? gradeMatched : otherGrade).push(qObj); }
+      }
+      pool = gradeMatched.concat(otherGrade).slice(0, 10);
+      if (pool.length === 0) {
+        dom.reviewCardDesc.textContent = "現在復習対象の問題はありません。まずモードAまたはモードBに挑戦してください。";
+        return;
+      }
+    }
+    if (pool.length === 0) return;
+
+    session.mode = mode;
+    session.grade = selectedGrade;
+    session.questions = pool;
+    session.index = 0;
+    session.hintLevel = 0;
+    session.answered = false;
+    session.correctCount = 0;
+    session.addedReviewIds = [];
+    session.clearedReviewIds = [];
+    showView("exercise");
+    renderCurrentQuestion();
+  }
+
+  function buildHintDisplay(answer, level) {
+    var words = answer.trim().split(/\s+/);
+    if (level === 1) {
+      var maskedWords = words.map(function (w) { return w.replace(/[A-Za-z0-9']/g, "_ ").trim(); });
+      return maskedWords.join("   ") + "  (" + words.length + "語)";
+    }
+    if (level >= 2) {
+      var initialWords = words.map(function (w) {
+        if (w.length <= 1) return w;
+        return w.charAt(0) + w.slice(1).replace(/[A-Za-z0-9']/g, " _");
+      });
+      return initialWords.join("   ");
+    }
+    return "____________";
+  }
+
+  function renderCurrentQuestion() {
+    clearAutoAdvanceTimer();
+    audio.stopAll();
+    var q = session.questions[session.index];
+    var settings = storage.getSettings();
+    session.hintLevel = 0;
+    session.answered = false;
+
+    dom.exGradeLabel.textContent = data.gradeLabels[q.grade] || "英検";
+    if (session.mode === "A") dom.exModeLabel.textContent = "モードA（文脈）";
+    else if (session.mode === "B") dom.exModeLabel.textContent = "モードB（1問1答）";
+    else dom.exModeLabel.textContent = "要復習（モードB形式）";
+    dom.exProgressLabel.textContent = (session.index + 1) + " / " + session.questions.length;
+    dom.exCategoryLabel.textContent = q.category;
+    dom.exSpeedBadge.textContent = settings.speed.toFixed(1) + "x";
+
+    var warn = audio.getEnvironmentWarning();
+    if (warn) { dom.audioNotice.textContent = warn; dom.audioNotice.hidden = false; }
+    else { dom.audioNotice.hidden = true; }
+
+    if (q.dialogPrefix && q.dialogPrefix.trim().length > 0) {
+      dom.exDialogPrefix.textContent = q.dialogPrefix;
+      dom.exDialogPrefix.hidden = false;
+    } else {
+      dom.exDialogPrefix.hidden = true;
+      dom.exDialogPrefix.textContent = "";
+    }
+
+    var beforeStr = q.beforeBlank || "";
+    var speakerMatch = beforeStr.match(/^([A-Z]:)\s*(.*)$/);
+    if (speakerMatch) {
+      dom.exSpeakerB.textContent = speakerMatch[1];
+      dom.exSpeakerB.hidden = false;
+      dom.exBeforeBlank.textContent = speakerMatch[2];
+    } else {
+      dom.exSpeakerB.hidden = true;
+      dom.exSpeakerB.textContent = "";
+      dom.exBeforeBlank.textContent = beforeStr;
+    }
+
+    dom.exAfterBlank.textContent = q.afterBlank || "";
+    dom.exJapanese.textContent = q.japanese || "";
+    dom.exBlankDisplay.textContent = "____________";
+    dom.exBlankDisplay.className = "blank-underline";
+    dom.exBlankDisplay.hidden = false;
+    dom.exCorrectionInline.hidden = true;
+    dom.hintDisplayBox.hidden = true;
+    dom.hintText.textContent = "";
+    dom.answerInput.value = "";
+    dom.answerInput.disabled = false;
+    dom.actionButtonsRow.hidden = false;
+    dom.btnHint.disabled = false;
+    dom.btnHint.textContent = "ヒント (0/2)";
+    dom.btnSubmit.disabled = false;
+    dom.btnSkip.disabled = false;
+    dom.gradingPanel.hidden = true;
+    dom.autoAdvanceNote.hidden = true;
+    dom.btnReplayLabel.textContent = "音声を再生";
+
+    audio.playMaskedQuestion(q, settings.speed);
+    try { dom.answerInput.focus({ preventScroll: true }); } catch (err) {}
+  }
+
+  function normalizeAnswer(str) {
+    if (!str) return "";
+    var out = String(str);
+    out = out.replace(/[Ａ-Ｚａ-ｚ０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); });
+    out = out.replace(/　/g, " ");
+    out = out.replace(/[’‘‛＇`]/g, "'");
+    out = out.replace(/[“”]/g, "\"");
+    out = out.replace(/\s+/g, " ").trim().toLowerCase();
+    return out;
+  }
+
+  function isAnswerCorrect(userInput, question) {
+    var normInput = normalizeAnswer(userInput);
+    if (!normInput) return false;
+    var candidates = [question.blankAnswer];
+    if (Array.isArray(question.acceptableAnswers)) candidates = candidates.concat(question.acceptableAnswers);
+    for (var i = 0; i < candidates.length; i++) { if (normInput === normalizeAnswer(candidates[i])) return true; }
+    return false;
+  }
+
+  function handleHint() {
+    if (session.answered) return;
+    var q = session.questions[session.index];
+    if (session.hintLevel < 2) session.hintLevel += 1;
+    var hintStr = buildHintDisplay(q.blankAnswer, session.hintLevel);
+    dom.hintDisplayBox.hidden = false;
+    dom.hintText.textContent = hintStr;
+    dom.exBlankDisplay.textContent = hintStr;
+    dom.exBlankDisplay.classList.add("is-hinted");
+    dom.btnHint.textContent = "ヒント (" + session.hintLevel + "/2)";
+    if (session.hintLevel >= 2) dom.btnHint.disabled = true;
+  }
+
+  function evaluateAndShowResult(isSkip) {
+    if (session.answered) return;
+    clearAutoAdvanceTimer();
+    session.answered = true;
+
+    var q = session.questions[session.index];
+    var settings = storage.getSettings();
+    var rawInput = isSkip ? "" : dom.answerInput.value;
+    var trimmedInput = rawInput.trim();
+    var correct = !isSkip && isAnswerCorrect(rawInput, q);
+    var usedHint = session.hintLevel > 0;
+    var masteredClean = correct && !usedHint;
+
+    if (correct) session.correctCount += 1;
+
+    storage.recordAttempt(q.id, masteredClean);
+    if (!correct || usedHint) {
+      var wasAdded = storage.addToReviewQueue(q.id);
+      if (wasAdded && session.addedReviewIds.indexOf(q.id) === -1) session.addedReviewIds.push(q.id);
+    } else if (session.mode === "B" || session.mode === "REVIEW") {
+      var wasCleared = storage.removeFromReviewQueue(q.id);
+      if (wasCleared && session.clearedReviewIds.indexOf(q.id) === -1) session.clearedReviewIds.push(q.id);
+    }
+
+    dom.answerInput.disabled = true;
+    dom.actionButtonsRow.hidden = true;
+
+    if (correct) {
+      dom.exBlankDisplay.textContent = q.blankAnswer;
+      dom.exBlankDisplay.className = "blank-underline is-correct";
+      dom.exBlankDisplay.hidden = false;
+      dom.exCorrectionInline.hidden = true;
+    } else {
+      dom.exBlankDisplay.hidden = true;
+      dom.exCorrectionInline.hidden = false;
+      dom.exUserWrong.textContent = trimmedInput.length > 0 ? trimmedInput : "（未回答）";
+      dom.exCorrectAns.textContent = q.blankAnswer;
+    }
+
+    dom.gradingPanel.hidden = false;
+    dom.gradingBanner.className = "grading-banner " + (correct ? "is-correct" : "is-wrong");
+    dom.gradingMark.textContent = correct ? "〇" : "×";
+
+    if (correct) {
+      dom.gradingTitle.textContent = usedHint ? "正解（ヒント使用）" : "正解";
+      dom.gradingSub.textContent = usedHint ? "ヒントを使用したため要復習リストに記録しました。" : "完全版音声を確認しましょう。";
+      dom.gradingUserRow.hidden = true;
+    } else {
+      dom.gradingTitle.textContent = isSkip ? "スキップ（解答確認）" : "不正解";
+      dom.gradingSub.textContent = "赤入れを確認し、要復習リストに追加しました。";
+      dom.gradingUserRow.hidden = false;
+      dom.gradingUserText.textContent = trimmedInput.length > 0 ? trimmedInput : "（未回答）";
+    }
+
+    dom.gradingCorrectText.textContent = q.blankAnswer;
+    dom.gradingExplanation.textContent = q.explanation;
+
+    var isLast = session.index >= session.questions.length - 1;
+    dom.btnNextQuestion.textContent = isLast ? "結果を見る" : "次の問題へ";
+
+    var shouldAutoAdvance = correct && (session.mode === "B" || session.mode === "REVIEW") && settings.autoAdvanceModeB;
+    dom.autoAdvanceNote.hidden = !shouldAutoAdvance;
+
+    audio.playFullQuestion(q, settings.speed).then(function (res) {
+      if (res.aborted) return;
+      if (shouldAutoAdvance && session.answered) {
+        clearAutoAdvanceTimer();
+        session.autoAdvanceTimer = setTimeout(function () { goNextQuestion(); }, 800);
+      }
+    });
+  }
+
+  function goNextQuestion() {
+    clearAutoAdvanceTimer();
+    audio.stopAll();
+    if (session.index < session.questions.length - 1) {
+      session.index += 1;
+      renderCurrentQuestion();
+    } else {
+      renderResultScreen();
+      showView("result");
+    }
+  }
+
+  function renderResultItemList(ulEl, emptyEl, ids) {
+    ulEl.innerHTML = "";
+    if (!ids || ids.length === 0) { emptyEl.hidden = false; return; }
+    emptyEl.hidden = true;
+    for (var i = 0; i < ids.length; i++) {
+      var q = findQuestionById(ids[i]);
+      if (!q) continue;
+      var li = document.createElement("li");
+      li.className = "result-item";
+      var ansSpan = document.createElement("span");
+      ansSpan.className = "result-item-ans";
+      ansSpan.textContent = q.blankAnswer;
+      var catSpan = document.createElement("span");
+      catSpan.textContent = "（" + (data.gradeLabels[q.grade] || "") + " / " + q.category + "）";
+      var jaSpan = document.createElement("span");
+      jaSpan.className = "result-item-ja";
+      jaSpan.textContent = q.japanese;
+      li.appendChild(ansSpan);
+      li.appendChild(catSpan);
+      li.appendChild(jaSpan);
+      ulEl.appendChild(li);
+    }
+  }
+
+  function renderResultScreen() {
+    var modeName = session.mode === "A" ? "モードA（文脈リスニング）" : session.mode === "B" ? "モードB（スピード1問1答）" : "要復習セッション";
+    dom.resultModeMeta.textContent = (data.gradeLabels[session.grade] || "") + " ｜ " + modeName;
+    var total = session.questions.length;
+    var acc = total > 0 ? Math.round((session.correctCount / total) * 100) : 0;
+    dom.resultCorrectCount.textContent = String(session.correctCount);
+    dom.resultTotalCount.textContent = String(total);
+    dom.resultAccuracy.textContent = String(acc);
+    renderResultItemList(dom.resultAddedList, dom.resultAddedEmpty, session.addedReviewIds);
+    renderResultItemList(dom.resultClearedList, dom.resultClearedEmpty, session.clearedReviewIds);
+    var remainingReview = storage.getReviewQueue().length;
+    dom.btnResultRetryReview.hidden = remainingReview === 0;
+    if (remainingReview > 0) dom.btnResultRetryReview.textContent = "要復習問題を再挑戦する（残り " + remainingReview + " 問）";
+  }
+
+  function bindEvents() {
+    audio.setStatusHandler(function (stateName, label) {
+      dom.audioStatusDot.className = "status-dot status-" + stateName;
+      dom.audioStatusText.textContent = label;
+    });
+
+    for (var i = 0; i < dom.gradeTabs.length; i++) {
+      dom.gradeTabs[i].addEventListener("click", function () {
+        storage.updateSettings({ grade: this.getAttribute("data-grade") });
+        renderHome();
+      });
+    }
+
+    dom.btnStartModeA.addEventListener("click", function () { startSession("A"); });
+    dom.btnStartModeB.addEventListener("click", function () { startSession("B"); });
+    dom.btnStartReview.addEventListener("click", function () { startSession("REVIEW"); });
+
+    for (var s = 0; s < dom.speedButtons.length; s++) {
+      dom.speedButtons[s].addEventListener("click", function () {
+        storage.updateSettings({ speed: Number(this.getAttribute("data-speed")) });
+        renderHome();
+      });
+    }
+
+    dom.toggleAutoAdvance.addEventListener("click", function () {
+      storage.updateSettings({ autoAdvanceModeB: !storage.getSettings().autoAdvanceModeB });
+      renderHome();
+    });
+    dom.toggleSerifFont.addEventListener("click", function () {
+      storage.updateSettings({ serifFont: !storage.getSettings().serifFont });
+      renderHome();
+    });
+
+    dom.btnAbortExercise.addEventListener("click", function () {
+      clearAutoAdvanceTimer();
+      audio.stopAll();
+      renderHome();
+      showView("home");
+    });
+
+    dom.btnReplayAudio.addEventListener("click", function () {
+      var q = session.questions[session.index];
+      var settings = storage.getSettings();
+      if (!q) return;
+      if (session.answered) audio.playFullQuestion(q, settings.speed);
+      else audio.playMaskedQuestion(q, settings.speed);
+    });
+
+    dom.answerInput.addEventListener("input", function () {
+      if (session.answered || session.hintLevel > 0) return;
+      var val = dom.answerInput.value;
+      dom.exBlankDisplay.textContent = val.length > 0 ? val : "____________";
+    });
+
+    dom.answerInput.addEventListener("focus", function () {
+      setTimeout(function () {
+        try { dom.answerInput.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) {}
+      }, 220);
+    });
+
+    dom.btnHint.addEventListener("click", handleHint);
+
+    dom.answerForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!session.answered) evaluateAndShowResult(false);
+    });
+
+    dom.btnSkip.addEventListener("click", function () { evaluateAndShowResult(true); });
+
+    dom.btnPlayFull.addEventListener("click", function () {
+      clearAutoAdvanceTimer();
+      dom.autoAdvanceNote.hidden = true;
+      audio.playFullQuestion(session.questions[session.index], storage.getSettings().speed);
+    });
+
+    dom.btnNextQuestion.addEventListener("click", goNextQuestion);
+    dom.btnResultRetryReview.addEventListener("click", function () { startSession("REVIEW"); });
+    dom.btnResultAgain.addEventListener("click", function () { startSession(session.mode); });
+    dom.btnResultHome.addEventListener("click", function () {
+      clearAutoAdvanceTimer();
+      audio.stopAll();
+      renderHome();
+      showView("home");
+    });
+  }
+
+  function init() {
+    data = window.EIKEN_DATA;
+    storage = window.StorageManager;
+    audio = window.AudioEngine;
+    collectDom();
+    storage.load();
+    bindEvents();
+    renderHome();
+    showView("home");
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
